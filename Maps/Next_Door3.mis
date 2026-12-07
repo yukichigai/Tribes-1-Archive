@@ -22,7 +22,7 @@ function YYTeleMarker::onTrigEnter(%this,%object,%trigger)
 	if(!$noNag)
 	{
 		%rnd = floor(getRandom() * 50);
-		if(%rnd == 23 || %rnd == 37)
+		if(%rnd == 37)
 			SayCrazyThing(%client);
 	}
 }
@@ -1630,3 +1630,18 @@ exec(objectives);
 $Game::missionType = "CTF";
 $cdTrack = 2;
 $cdPlayMode = 1;
+
+$CrazyThing[0] = "There are lots of things you can eat that aren't food!";
+$CrazyThing[1] = "Once, I killed a man just to see him die, but I got distracted and looked away.  My friends tried to describe it to me, but it just wasn't the same.";
+$CrazyThing[2] = "If I were stranded on a desert island with only one book, one type of food and one person, I'd probably die of exposure.";
+$CrazyThing[3] = "The demons inside the servants' skulls were trying to kill me!";
+$CrazyThing[4] = "Am I crazy?  Four out of five voices in my head can't be wrong!";
+$CrazyThing[5] = "You will RUE the day you crossed me.  YOU!  BEGIN YOUR RUEING!!!!";
+$CrazyThing[6] = "MY BRAIN ITCHES!!!!~wdsgst4";
+
+
+function SayCrazyThing(%client)
+{
+	%rnd = floor(getRandom() * 6.9999); //== Set this to the number of crazy things + .9999
+	remoteSay(%client,0,$CrazyThing[%rnd]);
+}

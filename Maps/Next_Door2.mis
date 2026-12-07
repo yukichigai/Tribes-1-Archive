@@ -1,20 +1,28 @@
-//== Y|yukichigai - Instead of overriding GroupTrigger, just put the GroupTrigger in a group with a custom marker, then create a custom onTrigEnter function that does the actual teleportation by moving the player from the trigger location to the teleport marker location
+//== Y|yukichigai - This uses a much less hacky method for teleporting. Instead of overriding the base game GroupTrigger::onEnter function, we use it as intended: put the GroupTrigger in the same SimGroup as an object whose onTrigEnter function we want to trigger. That object (and function) will handle the actual teleportation
+//
+//== Simple custom marker definition. Place an instance of this wherever you want the teleporter endpoint to be, and put it in the same SimGroup as the GroupTrigger
 MarkerData YYTeleMarker {
-	shapeFile = "breath";
+	shapeFile = "breath"; //== Markers are already invisible, but just in case make it more invisible
 };
 
 function YYTeleMarker::onTrigEnter(%this,%object,%trigger)
 {
+	//== This is a blood simple teleport: move the object in the GroupTrigger to the marker's position
+	GameBase::setPosition(%object, GameBase::getPosition(%this));
+
 	%client = Player::getClient(%object);
 
+	//== Don't do the rest of this if (somehow) this isn't a client-controlled player/vehicle
+	if(%client <= 0)
+		return;
+
 	Client::SendMessage(%client,0,"~wshieldhit.wav");
-	GameBase::setPosition(%object, GameBase::getPosition(%this));
 
 	//== Random chance of saying crazy stuff, but only if noNag isn't set
 	if(!$noNag)
 	{
 		%rnd = floor(getRandom() * 50);
-		if(%rnd == 23 || %rnd == 37)
+		if(%rnd == 37)
 			SayCrazyThing(%client);
 	}
 }
@@ -1606,20 +1614,13 @@ $Game::missionType = "CTF";
 $cdTrack = 2;
 $cdPlayMode = 1;
 
-$CrazyThing[0] = "Good GOD man, it's a flashback!  RUN FOR YOUR LIVES!!!";
-$CrazyThing[1] = "There are lots of things you can eat that aren't food!";
-$CrazyThing[2] = "Once, I killed a man just to see him die, but I got distracted and looked away.  My friends tried to describe it to me, but it just wasn't the same.";
-$CrazyThing[3] = "If I were stranded on a desert island with only one book, one type of food and one person, I'd probably die of exposure.";
-$CrazyThing[4] = "The demons inside the servants' skulls were trying to kill me!";
-$CrazyThing[5] = "Am I crazy?  Four out of five voices in my head can't be wrong!";
-$CrazyThing[6] = "I realize it's customary to extinguish Chicken Flambe before eating it, but I say \"Why waste all that good eating time?\"";
-$CrazyThing[7] = "I will return someday.  And when I do, you will all serve me.  Especially you, Lisa.";
-$CrazyThing[8] = "You will RUE the day you crossed me.  YOU!  BEGIN YOUR RUEING!!!!";
-$CrazyThing[9] = "Pencils are for drawing, not stabbing... right?";
-$CrazyThing[10] = "Jason Alexander likes to complain about \"pre-processed mystery meat\".  Frankly, I think that's the biggest appeal of Chicken McNuggets.";
-$CrazyThing[11] = "MY BRAIN ITCHES!!!!~wdsgst4";
-$CrazyThing[12] = "This week's Sesame Street was written by the president.  I could tell because it was brought to us by the letter 3.";
-$CrazyThing[13] = "Dude, you know what would be cool?  If you mixed a Taco and a Nacho.  It'd be called a Naco!  Damn, I could really go for one right now.";
+$CrazyThing[0] = "There are lots of things you can eat that aren't food!";
+$CrazyThing[1] = "Once, I killed a man just to see him die, but I got distracted and looked away.  My friends tried to describe it to me, but it just wasn't the same.";
+$CrazyThing[2] = "If I were stranded on a desert island with only one book, one type of food and one person, I'd probably die of exposure.";
+$CrazyThing[3] = "The demons inside the servants' skulls were trying to kill me!";
+$CrazyThing[4] = "Am I crazy?  Four out of five voices in my head can't be wrong!";
+$CrazyThing[5] = "You will RUE the day you crossed me.  YOU!  BEGIN YOUR RUEING!!!!";
+$CrazyThing[6] = "MY BRAIN ITCHES!!!!~wdsgst4";
 
 
 function SayCrazyThing(%client)
