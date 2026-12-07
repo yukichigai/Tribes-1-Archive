@@ -1,3 +1,32 @@
+//== Y|yukichigai - This uses a much less hacky method for teleporting. Instead of overriding the base game GroupTrigger::onEnter function, we use it as intended: put the GroupTrigger in the same SimGroup as an object whose onTrigEnter function we want to trigger. That object (and function) will handle the actual teleportation
+//
+//== Simple custom marker definition. Place an instance of this wherever you want the teleporter endpoint to be, and put it in the same SimGroup as the GroupTrigger
+MarkerData YYTeleMarker {
+	shapeFile = "breath"; //== Markers are already invisible, but just in case make it more invisible
+};
+
+function YYTeleMarker::onTrigEnter(%this,%object,%trigger)
+{
+	//== This is a blood simple teleport: move the object in the GroupTrigger to the marker's position
+	GameBase::setPosition(%object, GameBase::getPosition(%this));
+
+	%client = Player::getClient(%object);
+
+	//== Don't do the rest of this if (somehow) this isn't a client-controlled player/vehicle
+	if(%client <= 0)
+		return;
+
+	Client::SendMessage(%client,0,"~wshieldhit.wav");
+
+	//== Random chance of saying crazy stuff, but only if noNag isn't set
+	if(!$noNag)
+	{
+		%rnd = floor(getRandom() * 50);
+		if(%rnd == 23 || %rnd == 37)
+			SayCrazyThing(%client);
+	}
+}
+
 //--- export object begin ---//
 instant SimGroup "MissionGroup" {
 	instant SimGroup "Volumes" {
@@ -593,11 +622,17 @@ instant SimGroup "MissionGroup" {
 					num = "BG";
 					locked = "1";
 				};
+				instant Marker "TelePoint1" {
+					dataBlock = "YYTeleMarker";
+					name = "";
+					position = "14.8478 -207.378 -13.4414";
+					rotation = "0 0 0";
+				};
 				instant Marker "Drop Point1" {
 					dataBlock = "DropPointMarker";
 					name = "";
-					position = "37.2225 -214.375 7.55793";
-					rotation = "0 -0 -1.58281";
+					position = "14.8478 -207.378 -13.4414";
+					rotation = "0 -0 -1.58294";
 					locked = "1";
 				};
 				instant StaticShape "BigElectroBeam1" {
@@ -1060,9 +1095,15 @@ instant SimGroup "MissionGroup" {
 				instant Marker "Drop Point1" {
 					dataBlock = "DropPointMarker";
 					name = "";
-					position = "0.450466 237.756 8.65316";
-					rotation = "0 -0 -1.58281";
+					position = "23.2186 231.647 -12.3463";
+					rotation = "0 -0 -1.58294";
 					locked = "1";
+				};
+				instant Marker "TelePoint1" {
+					dataBlock = "YYTeleMarker";
+					name = "";
+					position = "23.2186 231.647 -12.3463";
+					rotation = "0 0 0";
 				};
 				instant StaticShape "BigElectroBeam1" {
 					dataBlock = "ElectricalBeamBig";
@@ -1585,7 +1626,7 @@ instant SimGroup "MissionGroup" {
 //--- export object end ---//
 $teamScoreLimit = 8;
 exec(objectives);
-exec("Next_Door3.cs");
+// exec("Next_Door3.cs");
 $Game::missionType = "CTF";
 $cdTrack = 2;
 $cdPlayMode = 1;

@@ -1,3 +1,24 @@
+//== Y|yukichigai - Instead of overriding GroupTrigger, just put the GroupTrigger in a group with a custom marker, then create a custom onTrigEnter function that does the actual teleportation by moving the player from the trigger location to the teleport marker location
+MarkerData YYTeleMarker {
+	shapeFile = "breath";
+};
+
+function YYTeleMarker::onTrigEnter(%this,%object,%trigger)
+{
+	%client = Player::getClient(%object);
+
+	Client::SendMessage(%client,0,"~wshieldhit.wav");
+	GameBase::setPosition(%object, GameBase::getPosition(%this));
+
+	//== Random chance of saying crazy stuff, but only if noNag isn't set
+	if(!$noNag)
+	{
+		%rnd = floor(getRandom() * 50);
+		if(%rnd == 23 || %rnd == 37)
+			SayCrazyThing(%client);
+	}
+}
+
 //--- export object begin ---//
 instant SimGroup "MissionGroup" {
 	instant SimGroup "Volumes" {
@@ -585,10 +606,16 @@ instant SimGroup "MissionGroup" {
 					locked = "1";
 					num = "BG";
 				};
+				instant Marker "TelePoint1" {
+					dataBlock = "YYTeleMarker";
+					name = "";
+					position = "14.8478 -207.378 -13.4414";
+					rotation = "0 0 0";
+				};
 				instant Marker "Drop Point1" {
 					dataBlock = "DropPointMarker";
 					name = "";
-					position = "37.2238 -214.377 7.55806";
+					position = "14.8478 -207.378 -13.4414";
 					rotation = "0 -0 -1.58294";
 					locked = "1";
 				};
@@ -1043,9 +1070,15 @@ instant SimGroup "MissionGroup" {
 				instant Marker "Drop Point1" {
 					dataBlock = "DropPointMarker";
 					name = "";
-					position = "0.450479 237.769 8.65329";
+					position = "23.2186 231.647 -12.3463";
 					rotation = "0 -0 -1.58294";
 					locked = "1";
+				};
+				instant Marker "TelePoint1" {
+					dataBlock = "YYTeleMarker";
+					name = "";
+					position = "23.2186 231.647 -12.3463";
+					rotation = "0 0 0";
 				};
 				instant StaticShape "BigElectroBeam1" {
 					dataBlock = "ElectricalBeamBig";
@@ -1568,7 +1601,29 @@ instant SimGroup "MissionGroup" {
 //--- export object end ---//
 $teamScoreLimit = 8;
 exec(objectives);
-exec("Next_Door2.cs");
+// exec("Next_Door2.cs");
 $Game::missionType = "CTF";
 $cdTrack = 2;
 $cdPlayMode = 1;
+
+$CrazyThing[0] = "Good GOD man, it's a flashback!  RUN FOR YOUR LIVES!!!";
+$CrazyThing[1] = "There are lots of things you can eat that aren't food!";
+$CrazyThing[2] = "Once, I killed a man just to see him die, but I got distracted and looked away.  My friends tried to describe it to me, but it just wasn't the same.";
+$CrazyThing[3] = "If I were stranded on a desert island with only one book, one type of food and one person, I'd probably die of exposure.";
+$CrazyThing[4] = "The demons inside the servants' skulls were trying to kill me!";
+$CrazyThing[5] = "Am I crazy?  Four out of five voices in my head can't be wrong!";
+$CrazyThing[6] = "I realize it's customary to extinguish Chicken Flambe before eating it, but I say \"Why waste all that good eating time?\"";
+$CrazyThing[7] = "I will return someday.  And when I do, you will all serve me.  Especially you, Lisa.";
+$CrazyThing[8] = "You will RUE the day you crossed me.  YOU!  BEGIN YOUR RUEING!!!!";
+$CrazyThing[9] = "Pencils are for drawing, not stabbing... right?";
+$CrazyThing[10] = "Jason Alexander likes to complain about \"pre-processed mystery meat\".  Frankly, I think that's the biggest appeal of Chicken McNuggets.";
+$CrazyThing[11] = "MY BRAIN ITCHES!!!!~wdsgst4";
+$CrazyThing[12] = "This week's Sesame Street was written by the president.  I could tell because it was brought to us by the letter 3.";
+$CrazyThing[13] = "Dude, you know what would be cool?  If you mixed a Taco and a Nacho.  It'd be called a Naco!  Damn, I could really go for one right now.";
+
+
+function SayCrazyThing(%client)
+{
+	%rnd = floor(getRandom() * 13.9999); //== Set this to the number of crazy things + .9999
+	remoteSay(%client,0,$CrazyThing[%rnd]);
+}
