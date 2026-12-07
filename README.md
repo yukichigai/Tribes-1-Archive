@@ -45,7 +45,7 @@ I converted three _Capture the Flags_ maps to _Find and Retrieve_ maps.
   
 ### Next Door conversions
 
-Additionally, I made two versions of the map _Next Door_ to work without requiring DOX's CTF Map Pack. This is done by replacing the terrain used, and since the replacement terrain does not have gaps in the ground to allow access to the sub-level structures the maps have added teleporters, which require additional included script files to function.
+Additionally, I made two versions of the map _Next Door_ to work without requiring DOX's CTF Map Pack. This is done by replacing the terrain used, and since the replacement terrain does not have gaps in the ground to allow access to the sub-level structures the maps have added teleporters. Previously these teleporters required a separate script file to function, but I have updated the missions to include the teleporter functions the mission file itself.
 
 * Next Door2 - Initial revision using the first usable base game terrain I could find
 * Next Door3 - Final revision using a much more flat terrain
